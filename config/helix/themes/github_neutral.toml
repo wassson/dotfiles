@@ -1,0 +1,14 @@
+inherits = "github_dark"
+
+# Transparent backgrounds (inherit terminal window)
+"ui.background" = {}
+"ui.bufferline.background" = {}
+"ui.bufferline" = { fg = "fg.subtle" }
+"ui.bufferline.active" = { fg = "fg.default", bg = "canvas.subtle" }
+"ui.statusline" = { fg = "fg.muted" }
+"ui.statusline.active" = { fg = "fg.default", underline = { color = "scale.coral.3", style = "line" } }
+"ui.popup" = { fg = "fg.default" }
+"ui.popup.info" = { fg = "fg.default" }
+"ui.help" = { fg = "fg.default" }
+"ui.menu" = { fg = "fg.default" }
+"ui.menu.scroll" = { fg = "scale.gray.5" }

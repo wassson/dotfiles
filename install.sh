@@ -255,6 +255,14 @@ link_configs() {
     ok "Linked ~/.config/helix/themes/omarchy.toml"
   fi
 
+  # Link custom Helix themes
+  local theme name
+  for theme in "$DOTFILES_DIR"/config/helix/themes/*.toml; do
+    [[ -f $theme ]] || continue
+    name="$(basename "$theme")"
+    link_item "config/helix/themes/$name" "$HOME/.config/helix/themes/$name"
+  done
+
   # Hyprland configs & shortcuts
   link_item "config/hypr/hyprland.lua" "$HOME/.config/hypr/hyprland.lua"
   link_item "config/hypr/bindings.lua" "$HOME/.config/hypr/bindings.lua"

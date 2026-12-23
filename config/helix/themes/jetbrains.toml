@@ -1,0 +1,193 @@
+# RustRover default theme ("Islands Dark") for Helix
+# Extracted from RustRover 2026.3.2:
+#   - themes/islands/ManyIslandsDark.theme.json
+#   - themes/islands/IslandSchemeDark.xml
+#   - org/rust/ide/colors/RustDarcula.xml
+#   - org/rust/ide/colors/RustIslandsDark.xml
+
+# Syntax
+"attribute" = "attribute"
+"type" = "struct"
+"type.builtin" = "keyword"
+"type.interface" = "trait_crate"
+"type.enum" = { fg = "struct", modifiers = ["italic"] }
+"type.enum.variant" = { fg = "enum_variant", modifiers = ["italic"] }
+"type.parameter" = "type_param"
+"constructor" = "struct"
+"constant" = { fg = "purple", modifiers = ["italic"] }
+"constant.builtin" = "keyword"
+"constant.character" = "string"
+"constant.character.escape" = "keyword"
+"constant.numeric" = "number"
+"string" = "string"
+"string.regexp" = "regexp"
+"comment" = "comment"
+"comment.block.documentation" = { fg = "doc_comment", modifiers = ["italic"] }
+"comment.line.documentation" = { fg = "doc_comment", modifiers = ["italic"] }
+"comment.unused" = "unused"
+"variable" = "fg"
+"variable.mutable" = { fg = "fg", underline = { color = "mut_underline", style = "line" } }
+"variable.parameter" = "fg"
+"variable.parameter.mutable" = { fg = "fg", underline = { color = "mut_param_underline", style = "line" } }
+"variable.builtin" = "self_pink"
+"variable.builtin.mutable" = "self_pink"
+"variable.other.member" = "purple"
+"label" = { fg = "type_param", modifiers = ["italic"] }
+"punctuation" = "fg"
+"keyword" = "keyword"
+"keyword.storage.modifier.ref" = "fg"
+"operator" = "fg"
+"special" = { fg = "q_operator", modifiers = ["bold"] }
+"function" = "blue"
+"function.builtin" = "blue"
+"function.method" = "blue_method"
+"function.macro" = "macro_blue"
+"tag" = "tag"
+"namespace" = "trait_crate"
+
+# Markup
+"markup.heading" = { fg = "purple", modifiers = ["italic"] }
+"markup.heading.marker" = "keyword"
+"markup.list" = "keyword"
+"markup.bold" = { modifiers = ["bold"] }
+"markup.italic" = { modifiers = ["italic"] }
+"markup.strikethrough" = { modifiers = ["crossed_out"] }
+"markup.link" = { fg = "blue", underline = { style = "line" } }
+"markup.raw" = { fg = "fg", bg = "code_bg" }
+"markup.quote" = "comment"
+
+# Diffs and diagnostics
+"diff.plus" = "diff_plus"
+"diff.minus" = "diff_minus"
+"diff.delta" = "diff_delta"
+
+"error" = "error"
+"warning" = "warning"
+"info" = "blue"
+"hint" = "hint"
+
+"diagnostic" = { underline = { style = "curl" } }
+"diagnostic.error" = { underline = { color = "error_underline", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "warning", style = "curl" } }
+"diagnostic.info" = { underline = { color = "info_underline", style = "curl" } }
+"diagnostic.hint" = { underline = { color = "hint", style = "curl" } }
+"diagnostic.unnecessary" = { fg = "unused" }
+"diagnostic.deprecated" = { modifiers = ["crossed_out"] }
+
+# Interface (Islands Dark on #16181d)
+"ui.background" = { fg = "fg", bg = "editor_bg" }
+"ui.text" = "fg"
+"ui.text.focus" = { fg = "match_blue", modifiers = ["bold"] }
+"ui.text.inactive" = "text_secondary"
+"ui.text.info" = "fg"
+"ui.text.directory" = "blue"
+
+"ui.gutter" = { bg = "editor_bg" }
+"ui.gutter.selected" = { bg = "caret_row" }
+"ui.linenr" = "line_nr"
+"ui.linenr.selected" = "line_nr_active"
+
+"ui.cursor" = { fg = "editor_bg", bg = "text_secondary" }
+"ui.cursor.primary" = { fg = "editor_bg", bg = "caret" }
+"ui.cursor.match" = { bg = "matched_brace", modifiers = ["bold"] }
+"ui.cursorline.primary" = { bg = "caret_row" }
+"ui.cursorline.secondary" = { bg = "caret_row" }
+"ui.cursorcolumn.primary" = { bg = "caret_row" }
+"ui.cursorcolumn.secondary" = { bg = "caret_row" }
+
+"ui.selection" = { bg = "selection_secondary" }
+"ui.selection.primary" = { bg = "selection_primary" }
+"ui.highlight" = { bg = "identifier_highlight" }
+"ui.highlight.frameline" = { bg = "execution_point" }
+
+"ui.statusline" = { fg = "text_muted", bg = "chrome_bg" }
+"ui.statusline.inactive" = { fg = "text_disabled", bg = "chrome_bg" }
+"ui.statusline.normal" = { fg = "editor_bg", bg = "status_green", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "editor_bg", bg = "blue", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "editor_bg", bg = "status_yellow", modifiers = ["bold"] }
+
+"ui.bufferline.background" = { bg = "editor_bg" }
+"ui.bufferline" = { fg = "text_muted", bg = "editor_bg" }
+"ui.bufferline.active" = { fg = "text_default", bg = "chrome_bg" }
+
+"ui.popup" = { fg = "fg", bg = "chrome_bg" }
+"ui.popup.info" = { fg = "fg", bg = "lookup_bg" }
+"ui.window" = "border"
+"ui.help" = { fg = "fg", bg = "chrome_bg" }
+"ui.menu" = { fg = "fg", bg = "lookup_bg" }
+"ui.menu.selected" = { fg = "text_default", bg = "menu_selected" }
+"ui.menu.scroll" = { fg = "line_nr", bg = "lookup_bg" }
+
+"ui.virtual" = "whitespace"
+"ui.virtual.ruler" = { bg = "indent_guide" }
+"ui.virtual.whitespace" = "whitespace"
+"ui.virtual.indent-guide" = "indent_guide"
+"ui.virtual.inlay-hint" = { fg = "inlay_fg", bg = "inlay_bg" }
+"ui.virtual.jump-label" = { fg = "brand_blue", modifiers = ["bold"] }
+
+[palette]
+# Islands Dark UI & Editor surfaces
+editor_bg = "#16181d"
+caret_row = "#1e2027"
+chrome_bg = "#21242c"
+lookup_bg = "#1f2229"
+code_bg = "#2b2d30"
+indent_guide = "#323438"
+border = "#33353b"
+inlay_bg = "#393b40"
+matched_brace = "#43454a"
+tab_active_bg = "#233558"
+selection_secondary = "#233558"
+selection_primary = "#214283"
+menu_selected = "#2a4371"
+execution_point = "#2a5091"
+identifier_highlight = "#373b39"
+
+# Text & Chrome foregrounds
+fg = "#bcbec4"
+caret = "#ced0d6"
+text_default = "#d1d3d9"
+text_muted = "#9fa2a8"
+text_secondary = "#73767c"
+text_disabled = "#4c4f56"
+line_nr = "#6f737a"
+line_nr_active = "#a1a3ab"
+whitespace = "#6f737a"
+unused = "#6f737a"
+inlay_fg = "#868a91"
+mut_underline = "#84868c"
+mut_param_underline = "#a9b7c6"
+
+# Accent & Syntax colors (Islands Dark + RustRover)
+brand_blue = "#3871e1"
+match_blue = "#538af9"
+blue = "#56a8f5"
+blue_method = "#57aaf7"
+macro_blue = "#4eade5"
+keyword = "#cf8e6d"
+q_operator = "#cc7832"
+string = "#6aab73"
+doc_comment = "#5f826b"
+comment = "#7a7e85"
+number = "#2aacb8"
+regexp = "#42c3d4"
+type_param = "#20999d"
+enum_variant = "#6da1ab"
+struct = "#86985d"
+trait_crate = "#8d91dc"
+purple = "#c77dbb"
+self_pink = "#d98eb3"
+attribute = "#b3ae60"
+tag = "#d5b778"
+
+# Status, Diff & Diagnostics
+status_green = "#499c54"
+status_yellow = "#c29e4a"
+diff_plus = "#549159"
+diff_minus = "#868a91"
+diff_delta = "#375fad"
+error = "#f75464"
+error_underline = "#fa6675"
+warning = "#b09356"
+info_underline = "#857042"
+hint = "#7ec482"
