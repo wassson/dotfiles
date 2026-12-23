@@ -1,0 +1,9 @@
+# Compiled Hyprland plugins and build artifacts
+*.so
+*.o
+
+# Backup and temporary files
+*.bak
+*.bak.*
+*~
+.DS_Store
