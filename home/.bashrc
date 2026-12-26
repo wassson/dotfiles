@@ -15,3 +15,4 @@ source "$OMARCHY_PATH/default/bash/rc"
 
 export PATH="$HOME/.blood/bin:$PATH"
 alias hx="helix"
+. "$HOME/.cargo/env"

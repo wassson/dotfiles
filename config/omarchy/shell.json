@@ -7,13 +7,10 @@
       "centerEnd": [],
       "left": [
         {
-          "id": "omarchy.menu"
+          "id": "wasson"
         },
         {
-          "id": "omarchy.monitor"
-        },
-        {
-          "id": "omarchy.agents"
+          "id": "omarchy.system-update"
         },
         {
           "id": "aus.workspaces"
@@ -21,10 +18,13 @@
       ],
       "right": [
         {
-          "id": "omarchy.indicators"
+          "id": "omarchy.tailscale"
         },
         {
-          "id": "omarchy.system-update"
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.indicators"
         },
         {
           "id": "omarchy.camera"
@@ -48,13 +48,13 @@
           "id": "omarchy.power"
         },
         {
+          "id": "omarchy.agents"
+        },
+        {
           "id": "omarchy.clock",
           "format": "dddd h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "verticalFormat": "HH\n—\nmm"
-        },
-        {
-          "id": "omarchy.tailscale"
         }
       ],
       "tray": []
@@ -77,8 +77,8 @@
     "visibility": "off"
   },
   "idle": {
-    "lock": 300,
-    "screensaver": 900
+    "lock": 1800,
+    "screensaver": 1800
   },
   "plugins": [],
   "version": 1

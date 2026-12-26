@@ -1,0 +1,19 @@
+use-grammars = { only = ["blood"] }
+
+[language-server.blood]
+command = "blood"
+args = ["lsp"]
+
+[[language]]
+name = "blood"
+scope = "source.blood"
+injection-regex = "blood"
+file-types = ["blood"]
+roots = ["workspace.blood", "package.blood"]
+comment-tokens = ["//", "///"]
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["blood"]
+
+[[grammar]]
+name = "blood"
+source = { git = "https://github.com/anomalyco/tree-sitter-blood", rev = "53868306130cb4039580b2d12bf9d57684f93ab8" }

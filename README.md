@@ -5,7 +5,7 @@ Personal [Omarchy](https://omarchy.org/) configuration, keybindings, apps, and d
 ## Quick Start
 
 ```bash
-git clone <your-repo-url> ~/dotfiles
+git clone https://github.com/wassson/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh
 ```
@@ -32,9 +32,10 @@ cd ~/dotfiles
 - **GitHub CLI** (`github-cli`, used by git credential helper)
 
 ### Appearance & Omarchy Shell
-- Theme: **Last Horizon**
+- Theme: **Swindler** (`config/omarchy/themes/swindler/`, including palette, app themes, and wallpapers; active wallpaper `3-HaWyvIPXsAAEClJ.jpg`)
+- Defaults: Ghostty terminal, Zen browser, Helix editor, Antigravity CLI (`agy`) coding agent, Superwhisper dictation
 - Window transparency: **glassy** with custom macOS HUD-style frosted glass blur in `hyprland.lua`
-- Bar layout in `config/omarchy/shell.json` (12-hour clock, Tailscale widget, custom `aus.workspaces` widget, dock off, idle `screensaver: 900`, `lock: 300`)
+- Bar layout in `config/omarchy/shell.json` (transparent bar, custom vector `wasson` menu icon adapting to dark/light themes, 12-hour clock, Tailscale widget, custom `aus.workspaces` squircle dice indicator for workspaces 1–9 and `×` for workspace 10, dock off, idle `screensaver: 1800`, `lock: 1800`)
 
 ### Shortcuts & Hyprland (`config/hypr/`)
 - `bindings.lua`:
@@ -44,8 +45,8 @@ cd ~/dotfiles
   - `SUPER + SHIFT + Fn + A` — launch Omarchy Agent picker
   - Unbinds `SUPER + /`
 - `input.lua`: natural touchpad scrolling (`scroll_factor = 0.32`) and Left Alt/Super swap scoped to Logitech MX Keys Mini
-- `looknfeel.lua`: tighter gaps (`gaps_in = 2`, `gaps_out = 0/6/6/6`) and optional `proled-corners` plugin loader
-- `workspaces.lua`: splits workspaces 1–10 odd/even across MacBook + Apple Studio Display when both are connected (falls back cleanly on single-monitor or other machines)
+- `looknfeel.lua`: tighter gaps (`gaps_in = 2`, `gaps_out = 0/6/6/6`), `8px` macOS-style squircle window corner rounding (`rounding_power = 4.0`), and optional `proled-corners` plugin loader (concentric bottom-outer rounding on PROLED XDR)
+- `workspaces.lua`: splits workspaces 1–10 across MacBook (`1, 3, 5, 7, 9, 10`) and Apple Studio Display (`2, 4, 6, 8`) when both are connected (falls back cleanly on single-monitor or other machines)
 - `monitors.lua` & `autostart.lua`: Apple Silicon / Aurora display tweaks are automatically guarded behind `/proc/device-tree/model` checks so non-Mac machines are unaffected
 
 ### Config Files
@@ -57,7 +58,9 @@ cd ~/dotfiles
 - `config/hypr/*.lua` -> `~/.config/hypr/*.lua`
 - `config/hypr/plugins/proled-corners/{Makefile,main.cpp}` -> `~/.config/hypr/plugins/proled-corners/` (compiled `.so` stays local)
 - `config/omarchy/shell.json` -> `~/.config/omarchy/shell.json`
+- `config/omarchy/plugins/wasson/` -> `~/.config/omarchy/plugins/wasson/`
 - `config/omarchy/plugins/aus.workspaces/` -> `~/.config/omarchy/plugins/aus.workspaces/`
+- `config/omarchy/themes/swindler/` -> `~/.config/omarchy/themes/swindler/`
 - `config/uwsm/env.d/20-blood` -> `~/.config/uwsm/env.d/20-blood`
-- `config/pipewire/filter-chain.conf.d/nothing-ear-3-airpods-pro-3.conf` -> `~/.config/pipewire/filter-chain.conf.d/`
+- `config/uwsm/env.d/30-widevine` -> `~/.config/uwsm/env.d/30-widevine`
 - `config/little-arms/settings.ini.seed` -> copied to `~/.config/little-arms/settings.ini` only if missing (so runtime session state isn't tracked in git)

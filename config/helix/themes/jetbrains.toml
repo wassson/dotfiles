@@ -74,15 +74,15 @@
 "diagnostic.unnecessary" = { fg = "unused" }
 "diagnostic.deprecated" = { modifiers = ["crossed_out"] }
 
-# Interface (Islands Dark on #16181d)
-"ui.background" = { fg = "fg", bg = "editor_bg" }
+# Interface (Islands Dark, transparent editor background)
+"ui.background" = { fg = "fg" }
 "ui.text" = "fg"
 "ui.text.focus" = { fg = "match_blue", modifiers = ["bold"] }
 "ui.text.inactive" = "text_secondary"
 "ui.text.info" = "fg"
 "ui.text.directory" = "blue"
 
-"ui.gutter" = { bg = "editor_bg" }
+"ui.gutter" = {}
 "ui.gutter.selected" = { bg = "caret_row" }
 "ui.linenr" = "line_nr"
 "ui.linenr.selected" = "line_nr_active"
@@ -106,8 +106,8 @@
 "ui.statusline.insert" = { fg = "editor_bg", bg = "blue", modifiers = ["bold"] }
 "ui.statusline.select" = { fg = "editor_bg", bg = "status_yellow", modifiers = ["bold"] }
 
-"ui.bufferline.background" = { bg = "editor_bg" }
-"ui.bufferline" = { fg = "text_muted", bg = "editor_bg" }
+"ui.bufferline.background" = {}
+"ui.bufferline" = { fg = "text_muted" }
 "ui.bufferline.active" = { fg = "text_default", bg = "chrome_bg" }
 
 "ui.popup" = { fg = "fg", bg = "chrome_bg" }

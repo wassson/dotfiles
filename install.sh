@@ -246,7 +246,15 @@ link_configs() {
 
   # Editor & Git
   link_item "config/helix/config.toml" "$HOME/.config/helix/config.toml"
+  link_item "config/helix/languages.toml" "$HOME/.config/helix/languages.toml"
+  link_item "config/helix/runtime/queries/blood" "$HOME/.config/helix/runtime/queries/blood"
   link_item "config/git/config" "$HOME/.config/git/config"
+
+  # Build custom Helix tree-sitter grammars (e.g. blood) when missing
+  if has_cmd helix && [[ ! -f "$HOME/.config/helix/runtime/grammars/blood.so" ]]; then
+    info "Fetching and building Blood tree-sitter grammar for Helix..."
+    run helix --grammar fetch && run helix --grammar build || warn "Failed to build Blood tree-sitter grammar"
+  fi
 
   # Ensure Helix Omarchy theme symlink exists (even when rose_pine is selected)
   run mkdir -p "$HOME/.config/helix/themes"
@@ -284,14 +292,15 @@ link_configs() {
     fi
   fi
 
-  # Omarchy shell & custom bar widget
+  # Omarchy shell, custom bar widgets & custom themes
+  link_item "config/omarchy/plugins/wasson" "$HOME/.config/omarchy/plugins/wasson"
   link_item "config/omarchy/plugins/aus.workspaces" "$HOME/.config/omarchy/plugins/aus.workspaces"
+  link_item "config/omarchy/themes/swindler" "$HOME/.config/omarchy/themes/swindler"
   link_item "config/omarchy/shell.json" "$HOME/.config/omarchy/shell.json"
 
-  # UWSM environment & audio EQ
+  # UWSM environment
   link_item "config/uwsm/env.d/20-blood" "$HOME/.config/uwsm/env.d/20-blood"
-  link_item "config/pipewire/filter-chain.conf.d/nothing-ear-3-airpods-pro-3.conf" \
-    "$HOME/.config/pipewire/filter-chain.conf.d/nothing-ear-3-airpods-pro-3.conf"
+  link_item "config/uwsm/env.d/30-widevine" "$HOME/.config/uwsm/env.d/30-widevine"
 
   # Seed Little Arms settings only if missing (contains runtime session state)
   seed_file "config/little-arms/settings.ini.seed" "$HOME/.config/little-arms/settings.ini"
@@ -329,12 +338,42 @@ apply_defaults() {
     run omarchy default editor helix
   fi
 
-  # Theme
-  if [[ "$(omarchy theme current 2>/dev/null || true)" == "Last Horizon" ]]; then
-    ok "theme: Last Horizon"
+  # Default coding agent
+  if [[ "$(omarchy default agent 2>/dev/null || true)" == "agy" ]]; then
+    ok "default agent: agy"
+  elif omarchy default agent --installed agy >/dev/null 2>&1; then
+    info "Setting default agent to agy..."
+    run omarchy default agent --select agy
   else
-    info "Setting theme to Last Horizon..."
-    run omarchy theme set "Last Horizon"
+    info "agy not installed; skipping default agent"
+  fi
+
+  # Default dictation backend
+  if [[ "$(omarchy default dictation 2>/dev/null || true)" == "superwhisper" ]]; then
+    ok "default dictation: superwhisper"
+  elif has_pkg superwhisper-bin || has_cmd superwhisper; then
+    info "Setting default dictation to superwhisper..."
+    run omarchy default dictation superwhisper
+  else
+    info "superwhisper not installed; skipping default dictation"
+  fi
+
+  # Theme & wallpaper
+  if [[ "$(omarchy theme current 2>/dev/null || true)" == "Swindler" ]]; then
+    ok "theme: Swindler"
+  else
+    info "Setting theme to Swindler..."
+    run omarchy theme set "Swindler"
+  fi
+
+  local preferred_bg="$HOME/.local/state/omarchy/current/theme/backgrounds/3-HaWyvIPXsAAEClJ.jpg"
+  if [[ -f $preferred_bg ]]; then
+    if [[ "$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)" == "$preferred_bg" ]]; then
+      ok "wallpaper: 3-HaWyvIPXsAAEClJ.jpg"
+    else
+      info "Setting Swindler wallpaper..."
+      run omarchy theme bg set "$preferred_bg"
+    fi
   fi
 
   # Window transparency

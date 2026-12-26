@@ -1,7 +1,7 @@
 -- Split global workspaces 1-10 across displays when the Apple Studio Display is
 -- plugged in:
---   - Odd  (1, 3, 5, 7, 9) -> MacBook Pro (eDP-1)
---   - Even (2, 4, 6, 8, 10 / key 0) -> Apple Studio Display
+--   - MacBook Pro (eDP-1): 1, 3, 5, 7, 9, 10 (key 0)
+--   - Apple Studio Display: 2, 4, 6, 8
 --
 -- When the Studio Display is unplugged, all workspaces (1-10) stay on eDP-1.
 -- This overrides Omarchy's default per-monitor 10-slot block behavior in
@@ -12,10 +12,21 @@ local MACBOOK = "eDP-1"
 local STUDIO_DISPLAY_DESC = "Apple Computer Inc StudioDisplay 0x4AC58FD5"
 local STUDIO_DISPLAY_RULE = "desc:" .. STUDIO_DISPLAY_DESC
 
-local ODD_WORKSPACES = { 1, 3, 5, 7, 9 }
-local EVEN_WORKSPACES = { 2, 4, 6, 8, 10 }
+local MACBOOK_WORKSPACES = { 1, 3, 5, 7, 9, 10 }
+local STUDIO_WORKSPACES = { 2, 4, 6, 8 }
 
-for _, ws in ipairs(ODD_WORKSPACES) do
+local function to_set(list)
+  local set = {}
+  for _, value in ipairs(list) do
+    set[value] = true
+  end
+  return set
+end
+
+local MACBOOK_WORKSPACE_SET = to_set(MACBOOK_WORKSPACES)
+local STUDIO_WORKSPACE_SET = to_set(STUDIO_WORKSPACES)
+
+for _, ws in ipairs(MACBOOK_WORKSPACES) do
   hl.workspace_rule({
     workspace = tostring(ws),
     monitor = MACBOOK,
@@ -23,7 +34,7 @@ for _, ws in ipairs(ODD_WORKSPACES) do
   })
 end
 
-for _, ws in ipairs(EVEN_WORKSPACES) do
+for _, ws in ipairs(STUDIO_WORKSPACES) do
   hl.workspace_rule({
     workspace = tostring(ws),
     monitor = STUDIO_DISPLAY_RULE,
@@ -54,24 +65,27 @@ local function find_displays(gone)
 end
 
 local function target_monitor_for(id, macbook, studio)
-  if id < 1 or id > 10 then
-    return nil
-  end
   if not (macbook and studio) then
     return nil
   end
-  return (id % 2 == 0) and studio or macbook
+  if STUDIO_WORKSPACE_SET[id] then
+    return studio
+  end
+  if MACBOOK_WORKSPACE_SET[id] then
+    return macbook
+  end
+  return nil
 end
 
-local function lowest_matching(monitor, parity)
+local function lowest_matching(monitor, workspace_set, fallback)
   local best = nil
   for _, workspace in ipairs(hl.get_workspaces()) do
-    if regular(workspace) and workspace.id % 2 == parity and workspace.monitor
+    if regular(workspace) and workspace_set[workspace.id] and workspace.monitor
       and workspace.monitor.name == monitor.name and (not best or workspace.id < best) then
       best = workspace.id
     end
   end
-  return best or (parity == 0 and 2 or 1)
+  return best or fallback
 end
 
 local function show_on(monitor, id)
@@ -129,16 +143,16 @@ function o.workspaces.reconcile(_added, gone)
 
   if refreshed_macbook then
     local active = refreshed_macbook.active_workspace
-    if not regular(active) or active.id % 2 ~= 1 then
-      show_on(refreshed_macbook, lowest_matching(refreshed_macbook, 1))
+    if not regular(active) or not MACBOOK_WORKSPACE_SET[active.id] then
+      show_on(refreshed_macbook, lowest_matching(refreshed_macbook, MACBOOK_WORKSPACE_SET, 1))
       changed = true
     end
   end
 
   if refreshed_studio then
     local active = refreshed_studio.active_workspace
-    if not regular(active) or active.id % 2 ~= 0 then
-      show_on(refreshed_studio, lowest_matching(refreshed_studio, 0))
+    if not regular(active) or not STUDIO_WORKSPACE_SET[active.id] then
+      show_on(refreshed_studio, lowest_matching(refreshed_studio, STUDIO_WORKSPACE_SET, 2))
       changed = true
     end
   end
@@ -199,7 +213,7 @@ function o.workspaces.move_to_monitor(direction)
   end, "o.workspaces.move_to_monitor(" .. literal(direction) .. ")")
 end
 
--- Rebind workspace keys so they use the global odd/even split above instead of
+-- Rebind workspace keys so they use the global monitor split above instead of
 -- the per-monitor block closures bound during default/hypr/bindings/tiling.lua.
 for workspace = 1, 10 do
   local key = "code:" .. tostring(workspace + 9)

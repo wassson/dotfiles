@@ -55,11 +55,9 @@ hl.config({
   },
 })
 
--- Subtle HUD opacity for general windows, while keeping terminals at full
--- window opacity so text stays 100% crisp and only foot's background alpha
--- (foot.ini) lets the blur through.
-o.window(".*", { opacity = "0.93 override 0.93 override" })
-o.window({ tag = "terminal" }, { opacity = "1.0 override 1.0 override" })
+-- Set all windows (including terminals) to 0.85 opacity so Hyprland's blur
+-- comes through subtly across every window.
+o.window(".*", { opacity = "0.85 override 0.85 override" })
 
 -- Disable Omarchy's floating-window titlebars (hyprbars loaded in default.hypr.toggles).
 if hl.plugin and hl.plugin.hyprbars then
@@ -71,3 +69,14 @@ if hl.plugin and hl.plugin.hyprbars then
     },
   })
 end
+hl.env("FREETYPE_PROPERTIES", "cff:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0 autofitter:no-stem-darkening=0 truetype:no-stem-darkening=0 cff:darkening-parameters=500,325,1000,250,1667,200,2333,0 autofitter:darkening-parameters=500,325,1000,250,1667,200,2333,0 truetype:darkening-parameters=500,325,1000,250,1667,200,2333,0")
+hl.env("CLEARSTEM_MODE", "coretext")
+hl.env("CLEARSTEM_DARKEN", "1.0")
+hl.env("CLEARSTEM_FT_GAMMA", "1.0")
+hl.env("CLEARSTEM_CAIRO_GAMMA", "linear:1.8,0.25")
+hl.env("CLEARSTEM_GTK_GAMMA", "linear:1.8,0.25")
+hl.env("FREETYPE_MACOS_DARKEN", "1.0")
+hl.env("FREETYPE_MACOS_GAMMA", "1.0")
+hl.env("CAIRO_MACOS_GAMMA", "linear:1.8,0.25")
+hl.env("QML_DISABLE_DISTANCEFIELD", "1")
+hl.env("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")

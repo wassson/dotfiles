@@ -74,9 +74,16 @@ hl.config({
   input = {
     touchpad = {
       natural_scroll = true,
-      scroll_factor = 0.32,
+      scroll_factor = 0.334,
     },
   },
+})
+
+-- Built-in MacBook trackpad: slower two-finger scrolling closer to macOS,
+-- leaving pointer speed and the external Apple Magic Trackpad untouched.
+hl.device({
+  name = "apple-mtp-multi-touch",
+  scroll_factor = 0.16,
 })
 
 -- Swap left Opt/Start and Cmd/Alt on the Logitech MX Keys Mini only, leaving

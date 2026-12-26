@@ -1,0 +1,1 @@
+export MOZ_GMP_PATH="$HOME/.local/share/zen-widevine/gmp-widevinecdm/4.10.3112.0"

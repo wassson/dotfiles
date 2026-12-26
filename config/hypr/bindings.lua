@@ -43,31 +43,13 @@ local function send_shortcut_once(mods, key)
   end
 end
 
--- Gracefully close every window owned by the focused application's PID.
-local function quit_application()
-  local active = hl.get_active_window()
-  if not active then
-    return
-  end
-
-  local pid = active.pid
-  if pid and pid > 0 then
-    for _, w in ipairs(hl.get_windows()) do
-      if w.pid == pid then
-        hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
-      end
-    end
-  else
-    hl.dispatch(hl.dsp.window.close())
-  end
-end
-
--- macOS-style quit / close tab / new tab:
--- Replaces SUPER+Q (was: Close window), SUPER+W (was: Close window),
--- and SUPER+T (was: Toggle window floating/tiling).
-o.rebind("SUPER + Q", "Quit application", quit_application)
+-- macOS-style close tab / new tab (SUPER + Q keeps the default Close window):
+-- Replaces SUPER+W (was: Close window) and SUPER+T (was: Toggle window floating/tiling).
 o.rebind("SUPER + W", "Close tab", send_shortcut_once("CTRL", "W"))
 o.rebind("SUPER + T", "New tab", send_shortcut_once("CTRL", "T"))
 
 -- Remove default SUPER + / (Monitor scaling up) binding.
 hl.unbind("SUPER + SLASH")
+
+-- Remove default SUPER + SHIFT + O (Obsidian) binding.
+hl.unbind("SUPER + SHIFT + O")

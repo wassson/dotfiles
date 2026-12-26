@@ -54,11 +54,18 @@
 --   },
 -- })
 
--- Remove the top outer gap and reduce inner/outer window gaps by 2px.
+-- Remove the top outer gap, reduce inner/outer window gaps by 2px, and apply
+-- 8px macOS-style squircle rounding to all corners (proled-corners overrides
+-- the bottom outside corners on the PROLED XDR display with its larger
+-- concentric radius).
 hl.config({
   general = {
     gaps_in = 2,
     gaps_out = { top = 0, right = 6, bottom = 6, left = 6 },
+  },
+  decoration = {
+    rounding = 8,
+    rounding_power = 4.0,
   },
 })
 

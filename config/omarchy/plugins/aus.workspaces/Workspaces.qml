@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -155,6 +156,34 @@ BarWidget {
 
   readonly property real trailingGap: root.vertical ? 0 : Style.spaceReal(1.5)
 
+  function pipPathForSlot(slot) {
+    var layouts = {
+      1: [[1, 1]],
+      2: [[2, 0], [0, 2]],
+      3: [[2, 0], [1, 1], [0, 2]],
+      4: [[0, 0], [2, 0], [0, 2], [2, 2]],
+      5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
+      6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]],
+      7: [[0, 0], [0, 1], [0, 2], [1, 1], [2, 0], [2, 1], [2, 2]],
+      8: [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]],
+      9: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
+    }
+    var coords = layouts[slot]
+    if (!coords) return ""
+    var grid = [6.6, 12.0, 17.4]
+    var r = slot === 1 ? 1.85 : 1.48
+    var rs = r.toFixed(2)
+    var parts = []
+    for (var i = 0; i < coords.length; i++) {
+      var cx = grid[coords[i][0]]
+      var cy = grid[coords[i][1]]
+      parts.push("M " + (cx - r).toFixed(2) + " " + cy.toFixed(2)
+        + " A " + rs + " " + rs + " 0 1 0 " + (cx + r).toFixed(2) + " " + cy.toFixed(2)
+        + " A " + rs + " " + rs + " 0 1 0 " + (cx - r).toFixed(2) + " " + cy.toFixed(2) + " Z")
+    }
+    return parts.join(" ")
+  }
+
   implicitWidth: button.implicitWidth + trailingGap
   implicitHeight: button.implicitHeight
 
@@ -163,12 +192,64 @@ BarWidget {
     anchors.fill: parent
     anchors.rightMargin: root.trailingGap
     bar: root.bar
-    text: root.activeSlot > 0 ? String(root.activeSlot) : ""
-    horizontalMargin: 6
-    verticalPadding: 6
-    fixedWidth: root.vertical ? root.barSize : -1
-    fixedHeight: root.barSize
+    labelVisible: false
+    hasVisualContent: root.activeSlot > 0
+    fixedWidth: vertical ? -1 : Style.bar.iconSlot
+    fixedHeight: vertical ? Style.bar.iconSlot : -1
     onPressed: function() { root.cycleLayout() }
     onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+
+    Item {
+      id: die
+      anchors.centerIn: parent
+      readonly property real iconExtent: Math.round(Style.bar.iconSize * 1.18)
+      readonly property color inkColor: button.active && button.useActiveColor ? button.activeColor : button.foreground
+      width: iconExtent
+      height: iconExtent
+      scale: button.pressScale
+      visible: root.activeSlot > 0
+
+      Shape {
+        width: 24
+        height: 24
+        preferredRendererType: Shape.CurveRenderer
+        transform: Scale {
+          xScale: die.width / 24
+          yScale: die.height / 24
+        }
+
+        // Smooth p=4.0 squircle outline
+        ShapePath {
+          strokeWidth: 1.9
+          strokeColor: die.inkColor
+          fillColor: "transparent"
+          PathSvg {
+            path: "M 22.20 12.00 C 22.20 21.27 21.27 22.20 12.00 22.20 C 2.73 22.20 1.80 21.27 1.80 12.00 C 1.80 2.73 2.73 1.80 12.00 1.80 C 21.27 1.80 22.20 2.73 22.20 12.00 Z"
+          }
+        }
+
+        // Dice pips for workspaces 1-9
+        ShapePath {
+          strokeWidth: -1
+          strokeColor: "transparent"
+          fillColor: root.activeSlot >= 1 && root.activeSlot <= 9 ? die.inkColor : "transparent"
+          fillRule: ShapePath.WindingFill
+          PathSvg {
+            path: root.pipPathForSlot(root.activeSlot)
+          }
+        }
+
+        // Centered "x" for workspace 10 (Super + 0)
+        ShapePath {
+          strokeWidth: root.activeSlot === 10 ? 2.1 : -1
+          strokeColor: root.activeSlot === 10 ? die.inkColor : "transparent"
+          fillColor: "transparent"
+          capStyle: ShapePath.RoundCap
+          PathSvg {
+            path: root.activeSlot === 10 ? "M 8.2 8.2 L 15.8 15.8 M 15.8 8.2 L 8.2 15.8" : ""
+          }
+        }
+      }
+    }
   }
 }

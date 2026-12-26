@@ -49,6 +49,7 @@ std::unique_ptr<CConfigValue<Config::IComplexConfigValue>> g_cfgActiveBorder;
 std::unique_ptr<CConfigValue<Config::IComplexConfigValue>> g_cfgInactiveBorder;
 std::unique_ptr<CConfigValue<Config::IComplexConfigValue>> g_cfgGroupActiveBorder;
 std::unique_ptr<CConfigValue<Config::IComplexConfigValue>> g_cfgGroupInactiveBorder;
+std::unique_ptr<CConfigValue<Hyprlang::FLOAT>>             g_cfgRoundingPower;
 
 struct SPanelCornerInfo {
     bool  loaded      = false;
@@ -428,16 +429,25 @@ void main() {
                      ? length(d)
                      : pow(pow(d.x, u_power) + pow(d.y, u_power), 1.0 / u_power);
 
-    float innerR = max(0.0, R - B);
-    if (dist < innerR - AA)
+    // Convert L_p norm residual to Euclidean pixel distance so both border
+    // thickness and anti-aliasing stay uniform around squircle corners.
+    float gradLen = 1.0;
+    if (abs(u_power - 2.0) >= 0.001 && dist > 1e-4) {
+        vec2 g  = pow(d / dist, vec2(u_power - 1.0));
+        gradLen = max(0.5, length(g));
+    }
+
+    float sdOuter = (dist - R) / gradLen;
+    float sdInner = sdOuter + B;
+    if (sdInner < -AA)
         discard;
 
     vec4  bgCol      = sampleBgAtMonPx(monPx);
-    float outerAlpha = 1.0 - smoothstep(R - AA, R + AA, dist);
+    float outerAlpha = 1.0 - smoothstep(-AA, AA, sdOuter);
 
     vec4 fgCol;
     if (B > 0.5) {
-        float borderFactor = smoothstep(innerR - AA, innerR + AA, dist);
+        float borderFactor = smoothstep(-AA, AA, sdInner);
         float t            = clamp(atan(d.x, d.y) / HALF_PI, 0.0, 1.0);
         vec4  bCol         = mix(u_borderColH, u_borderColV, t);
         vec4  borderOverBg = vec4(mix(bgCol.rgb, bCol.rgb, clamp(bCol.a, 0.0, 1.0)), 1.0);
@@ -827,7 +837,16 @@ void computeMonitorCorners(PHLMONITOR monitor) {
 
     const float displayBLPx = panelInfo.radiusBL * modeScale;
     const float displayBRPx = panelInfo.radiusBR * modeScale;
-    const float power       = (panelInfo.power > 0.5f) ? panelInfo.power : 2.f;
+    const float panelPower  = (panelInfo.power > 0.5f) ? panelInfo.power : 2.f;
+    float       cfgPower    = 0.f;
+    if (g_cfgRoundingPower && g_cfgRoundingPower->good())
+        cfgPower = **g_cfgRoundingPower;
+    const float power      = (cfgPower > 0.5f) ? std::max(panelPower, cfgPower) : panelPower;
+    // Scale superellipse radius so the 45° corner inset stays concentric with
+    // the physical panel corner when smoothing with a higher exponent.
+    const float panelInset = 1.f - std::pow(2.f, -1.f / panelPower);
+    const float curveInset = 1.f - std::pow(2.f, -1.f / power);
+    const float insetScale = (curveInset > 1e-4f) ? (panelInset / curveInset) : 1.f;
 
     struct SCandidate {
         PHLWINDOW window;
@@ -918,7 +937,7 @@ void computeMonitorCorners(PHLMONITOR monitor) {
         if (blCand) {
             const float gapL   = std::max(0.f, static_cast<float>((blCand->outerBox.x - monBox.x) * scale));
             const float gapB   = std::max(0.f, static_cast<float>(((monBox.y + monBox.h) - (blCand->outerBox.y + blCand->outerBox.h)) * scale));
-            const float radius = std::max(0.f, displayBLPx - std::max(gapL, gapB));
+            const float radius = std::max(0.f, displayBLPx - std::max(gapL, gapB)) * insetScale;
             if (radius > 0.5f) {
                 const double x0 = std::round((blCand->outerBox.x - monBox.x) * scale);
                 const double y0 = std::round((blCand->outerBox.y - monBox.y) * scale);
@@ -938,7 +957,7 @@ void computeMonitorCorners(PHLMONITOR monitor) {
         if (brCand) {
             const float gapR   = std::max(0.f, static_cast<float>(((monBox.x + monBox.w) - (brCand->outerBox.x + brCand->outerBox.w)) * scale));
             const float gapB   = std::max(0.f, static_cast<float>(((monBox.y + monBox.h) - (brCand->outerBox.y + brCand->outerBox.h)) * scale));
-            const float radius = std::max(0.f, displayBRPx - std::max(gapR, gapB));
+            const float radius = std::max(0.f, displayBRPx - std::max(gapR, gapB)) * insetScale;
             if (radius > 0.5f) {
                 const double x0 = std::round((brCand->outerBox.x - monBox.x) * scale);
                 const double y0 = std::round((brCand->outerBox.y - monBox.y) * scale);
@@ -978,6 +997,7 @@ void computeMonitorCorners(PHLMONITOR monitor) {
                colorDiffers(a.borderColH, b.borderColH) ||
                std::fabs(a.radiusPx - b.radiusPx) > 0.25f ||
                std::fabs(a.borderPx - b.borderPx) > 0.25f ||
+               std::fabs(a.power - b.power) > 0.002f ||
                std::fabs(a.outerBoxPx.x - b.outerBoxPx.x) > 0.5 ||
                std::fabs(a.outerBoxPx.y - b.outerBoxPx.y) > 0.5 ||
                std::fabs(a.outerBoxPx.w - b.outerBoxPx.w) > 0.5 ||
@@ -1046,6 +1066,7 @@ std::string buildStatusReport() {
             oss << "    " << label << " win=" << s.window.lock().get()
                 << " active=" << (s.isActive ? 1 : 0)
                 << " r=" << s.radiusPx << "px border=" << s.borderPx << "px"
+                << " power=" << s.power
                 << " alpha=" << s.windowAlpha
                 << " colV=(" << s.borderColV.r << "," << s.borderColV.g << "," << s.borderColV.b << "," << s.borderColV.a << ")"
                 << " colH=(" << s.borderColH.r << "," << s.borderColH.g << "," << s.borderColH.b << "," << s.borderColH.a << ")"
@@ -1081,6 +1102,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_cfgInactiveBorder      = std::make_unique<CConfigValue<Config::IComplexConfigValue>>("general:col.inactive_border");
     g_cfgGroupActiveBorder   = std::make_unique<CConfigValue<Config::IComplexConfigValue>>("group:col.border_active");
     g_cfgGroupInactiveBorder = std::make_unique<CConfigValue<Config::IComplexConfigValue>>("group:col.border_inactive");
+    g_cfgRoundingPower       = std::make_unique<CConfigValue<Hyprlang::FLOAT>>("decoration:rounding_power");
 
     g_preRenderListener = Event::bus()->m_events.render.pre.listen([](PHLMONITOR monitor) {
         computeMonitorCorners(monitor);
@@ -1180,6 +1202,7 @@ APICALL EXPORT void PLUGIN_EXIT() {
     g_cfgInactiveBorder.reset();
     g_cfgGroupActiveBorder.reset();
     g_cfgGroupInactiveBorder.reset();
+    g_cfgRoundingPower.reset();
 
     if (g_pHyprRenderer)
         damageAllCorners();
