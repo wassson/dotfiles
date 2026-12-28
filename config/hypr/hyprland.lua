@@ -35,7 +35,8 @@ require("default.hypr.toggles")
 -- macOS HUD-style frosted glass (loaded after default.hypr.toggles so
 -- window-glassy's defaults don't override it).
 -- Keep size small (3) with 6 passes for a smooth, distraction-free HiDPI wash,
--- and full blur brightness (1.0) + 10-bit output so high opacity stays band-free.
+-- and xray = true so tiled/floating windows sample the cached blurred wallpaper
+-- instead of dynamically re-blurring windows underneath.
 hl.config({
   decoration = {
     blur = {
@@ -44,13 +45,13 @@ hl.config({
       passes = 6,
       new_optimizations = true,
       ignore_opacity = true,
-      xray = false,
+      xray = true,
       contrast = 0.90,
       brightness = 1.0,
       vibrancy = 0.16,
       vibrancy_darkness = 0.0,
       noise = 0.04,
-      popups = true,
+      popups = false,
     },
   },
 })
@@ -58,6 +59,14 @@ hl.config({
 -- Set all windows (including terminals) to 0.85 opacity so Hyprland's blur
 -- comes through subtly across every window.
 o.window(".*", { opacity = "0.85 override 0.85 override" })
+
+-- Crew Raycast-inspired Command Palette: 800x500 floating window centered horizontally, 10% from top.
+o.window("^crew-palette$", {
+  float = true,
+  size = { 800, 500 },
+  move = { "((monitor_w-window_w)/2)", "(monitor_h*0.10)" },
+  rounding = 16,
+})
 
 -- Disable Omarchy's floating-window titlebars (hyprbars loaded in default.hypr.toggles).
 if hl.plugin and hl.plugin.hyprbars then

@@ -53,3 +53,9 @@ hl.unbind("SUPER + SLASH")
 
 -- Remove default SUPER + SHIFT + O (Obsidian) binding.
 hl.unbind("SUPER + SHIFT + O")
+
+-- Remove default SUPER + SHIFT + COMMA (Dismiss all notifications) so Super+Shift+, reaches Crew for Update & Restart.
+hl.unbind("SUPER + SHIFT + COMMA")
+
+-- Replace CTRL+SPACE (was: Direct input for the terminal prefix) with Crew Command Palette toggle.
+o.rebind("CTRL + SPACE", "Toggle Crew Command Palette", "/home/aus/.local/bin/crew --toggle")

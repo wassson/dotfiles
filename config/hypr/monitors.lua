@@ -41,16 +41,89 @@ local function is_apple_silicon()
 end
 
 if is_apple_silicon() then
-  -- 10-bit color.
-  hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 2, bitdepth = 10 })
+  local function on_ac_power()
+    local f = io.open("/sys/class/power_supply/macsmc-ac/online", "r")
+    if not f then
+      return true
+    end
+    local val = (f:read("*a") or ""):match("%d+")
+    f:close()
+    return val == "1"
+  end
 
-  -- Use software cursors so the cursor renders visibly on external Apple DCP
-  -- displays (Studio Display), where the DRM hardware cursor plane stays invisible.
-  hl.config({
-    cursor = {
-      no_hardware_cursors = 1,
-    },
-  })
+  local function edp_mode(ac)
+    return ac and "3472x2266@120" or "3472x2266@60"
+  end
+
+  local last_ac = on_ac_power()
+
+  -- 10-bit color; 60 Hz on battery, 120 Hz on AC.
+  hl.monitor({ output = "eDP-1", mode = edp_mode(last_ac), position = "auto", scale = 2, bitdepth = 10 })
+
+  -- Use software cursors only when an external Apple DCP display (e.g. Studio
+  -- Display) is connected, where the DRM hardware cursor plane stays invisible.
+  -- Keeping hardware cursors on eDP-1 avoids full compositor/blur repaints on
+  -- every pointer move.
+  local function sync_cursor_mode(gone_name)
+    local has_external = false
+    for _, monitor in ipairs(hl.get_monitors()) do
+      if monitor.name ~= "eDP-1" and monitor.name ~= gone_name then
+        has_external = true
+        break
+      end
+    end
+    hl.config({
+      cursor = {
+        no_hardware_cursors = has_external and 1 or 0,
+      },
+    })
+  end
+
+  local function sync_edp_refresh()
+    local ac = on_ac_power()
+    if ac == last_ac then
+      return
+    end
+    last_ac = ac
+    local edp = hl.get_monitor("eDP-1")
+    local pos = (edp and edp.x and edp.y) and (edp.x .. "x" .. edp.y) or "auto"
+    hl.monitor({ output = "eDP-1", mode = edp_mode(ac), position = pos, scale = 2, bitdepth = 10 })
+  end
+
+  local polling = false
+  local function poll_power()
+    sync_edp_refresh()
+    hl.timer(poll_power, { type = "oneshot", timeout = 10000 })
+  end
+
+  local function start_power_poll()
+    if polling then
+      return
+    end
+    polling = true
+    hl.timer(poll_power, { type = "oneshot", timeout = 10000 })
+  end
+
+  hl.on("hyprland.start", function()
+    sync_cursor_mode()
+    start_power_poll()
+  end)
+
+  hl.on("config.reloaded", function()
+    sync_cursor_mode()
+    start_power_poll()
+  end)
+
+  hl.on("monitor.added", function()
+    sync_cursor_mode()
+  end)
+
+  hl.on("monitor.removed", function(monitor)
+    sync_cursor_mode(monitor and monitor.name or nil)
+  end)
+
+  -- Apply cursor mode immediately on load as well.
+  sync_cursor_mode()
 
   -- Use Qt Quick's single-context render loop so multi-monitor omarchy-shell
   -- windows don't exhaust drm_aurora's GPU render-queue budget (ENOSPC).
